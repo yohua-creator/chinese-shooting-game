@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <!-- 安全性：只允許載入自己網站的程式；資料只能連到筆劃資料（jsDelivr）和萌典 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://www.moedict.tw; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1d1257">
+  <title>字字太空戰</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 玩家選擇 -->
+    <section id="scr-profiles" class="screen">
+      <h1 class="logo">🚀 字字太空戰</h1>
+      <p class="subtitle">誰要來玩呢？</p>
+      <div id="profile-list" class="profile-list"></div>
+      <div id="profile-new" class="card hidden">
+        <h3>新增小朋友</h3>
+        <input id="new-name" maxlength="8" placeholder="名字">
+        <div id="avatar-pick" class="avatar-pick"></div>
+        <div class="row">
+          <button class="btn ghost" data-act="cancel-new">取消</button>
+          <button class="btn" data-act="save-new">完成</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 首頁 -->
+    <section id="scr-home" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-profiles">⇦ 換人</button>
+        <span id="home-player" class="player-tag"></span>
+      </div>
+      <div class="coin-wallet">🪙 <b id="home-coins">0</b> 金幣</div>
+      <h1 class="logo">🚀 字字太空戰</h1>
+      <div class="menu">
+        <button class="btn big" data-act="to-sets">🚀 開始遊戲</button>
+        <button class="btn big alt3" data-act="to-practice-sets">✏️ 練習寫字</button>
+        <button class="btn big alt2" data-act="to-records">📜 練習紀錄（家長）</button>
+        <button class="btn big alt" data-act="to-mistakes">📒 錯字本 <span id="mistake-count" class="badge"></span></button>
+        <button class="btn big alt2" data-act="to-settings">⚙️ 設定</button>
+      </div>
+    </section>
+
+    <!-- 選字表 -->
+    <section id="scr-sets" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-home">⇦ 返回</button>
+        <h2 id="sets-title">選擇字表</h2>
+        <span></span>
+      </div>
+      <p id="sets-note" class="note hidden">每個字先描 3 次，再自己寫 1 次，全部寫完可以拿到完成證明！</p>
+      <div id="set-list" class="set-list"></div>
+    </section>
+
+    <!-- 完成證明 -->
+    <section id="scr-cert" class="screen hidden">
+      <div class="topbar no-print">
+        <button class="btn ghost small" id="cert-back" data-act="to-home">⇦ 回首頁</button>
+        <span></span>
+        <span></span>
+      </div>
+      <div class="cert" id="cert">
+        <div class="cert-inner">
+          <div class="cert-medal">🏅</div>
+          <h1 class="cert-title">寫字練習完成證明</h1>
+          <p class="cert-text" id="cert-text"></p>
+          <div class="cert-summary" id="cert-summary"></div>
+          <div class="cert-grid" id="cert-grid"></div>
+          <div class="cert-foot">
+            <span>日期：<b id="cert-date"></b></span>
+            <span>家長簽名：<span class="sign-line"></span></span>
+          </div>
+        </div>
+      </div>
+      <div class="row wrap no-print">
+        <button class="btn alt" data-act="print-cert">🖨 列印／存成 PDF</button>
+        <button class="btn" id="cert-again" data-act="practice-again">再練一次</button>
+        <button class="btn alt2" data-act="to-records">📜 所有練習紀錄</button>
+      </div>
+    </section>
+
+    <!-- 練習紀錄 -->
+    <section id="scr-records" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-home">⇦ 返回</button>
+        <h2>📜 練習紀錄</h2>
+        <span></span>
+      </div>
+      <p class="note">點一下可以看當次的字跡和完成證明。</p>
+      <div id="record-list" class="record-list"></div>
+    </section>
+
+    <!-- 遊戲 -->
+    <section id="scr-game" class="screen hidden game-screen">
+      <canvas id="game-canvas"></canvas>
+      <div id="rotate-hint" class="rotate-hint">📱↻ 請把平板轉成橫向</div>
+      <div id="pause-menu" class="overlay hidden">
+        <div class="card">
+          <h2>暫停</h2>
+          <button class="btn big" data-act="resume">繼續</button>
+          <button class="btn big alt2" data-act="quit">離開這一關</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結算 -->
+    <section id="scr-result" class="screen hidden">
+      <div class="card result-card">
+        <h2 id="res-title"></h2>
+        <div id="res-stars" class="stars"></div>
+        <div id="res-score" class="res-score"></div>
+        <div class="coin-box">
+          <div class="coin-earn">獲得 <span class="coin-ico">🪙</span> <b id="res-coins">0</b> 金幣</div>
+          <div class="coin-total">我的金幣：<span class="coin-ico">🪙</span> <b id="res-total">0</b></div>
+        </div>
+        <div id="res-detail" class="res-detail"></div>
+        <div id="res-wrong-wrap">
+          <h3>這次要再加油的字</h3>
+          <div id="res-wrong" class="char-chips"></div>
+        </div>
+        <div class="row wrap">
+          <button class="btn alt" id="btn-retry-wrong" data-act="retry-wrong">再練一次錯字</button>
+          <button class="btn" data-act="replay">再玩一次</button>
+          <button class="btn alt2" data-act="to-sets">選其他字表</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 錯字本 -->
+    <section id="scr-mistakes" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-home">⇦ 返回</button>
+        <h2>📒 錯字本</h2>
+        <span></span>
+      </div>
+      <p class="note">答錯的字會記在這裡，連續答對 3 次就會畢業離開錯字本。</p>
+      <div id="mistake-list" class="mistake-list"></div>
+      <div class="row center"><button class="btn big" id="btn-practice-mistakes" data-act="practice-mistakes">練習錯字本</button></div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="scr-settings" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-home">⇦ 返回</button>
+        <h2>⚙️ 設定</h2>
+        <span></span>
+      </div>
+      <div class="card settings">
+        <div class="set-row">
+          <span>遊戲模式</span>
+          <div class="seg" id="seg-mode">
+            <button data-mode="practice">練習模式<small>答錯不扣分</small></button>
+            <button data-mode="challenge">挑戰模式<small>3 條命、速度較快</small></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span>寫字判定</span>
+          <div class="seg" id="seg-judge">
+            <button data-judge="loose">寬鬆<small>字形像就算對</small></button>
+            <button data-judge="normal">標準</button>
+            <button data-judge="strict">嚴格<small>要寫得工整</small></button>
+          </div>
+        </div>
+        <label class="set-row"><span>音效</span><input type="checkbox" id="opt-sfx" class="toggle"></label>
+        <label class="set-row"><span>背景音樂</span><input type="checkbox" id="opt-bgm" class="toggle"></label>
+        <label class="set-row"><span>朗讀字和詞語</span><input type="checkbox" id="opt-tts" class="toggle"></label>
+        <p id="voice-note" class="note small"></p>
+      </div>
+      <div class="card settings">
+        <div class="set-row"><span>自訂字表（家長／老師）</span><button class="btn small" data-act="new-custom">＋ 新增字表</button></div>
+        <div id="custom-list"></div>
+      </div>
+      <div class="card settings">
+        <div class="set-row"><span>玩家：<b id="settings-player"></b></span><button class="btn small danger" data-act="delete-profile">刪除這位玩家</button></div>
+      </div>
+    </section>
+
+    <!-- 自訂字表編輯 -->
+    <section id="scr-custom" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-settings">⇦ 返回</button>
+        <h2>編輯字表</h2>
+        <span></span>
+      </div>
+      <div class="card settings">
+        <label class="field">字表名稱 <input id="custom-name" maxlength="20" placeholder="例如：國語第 5 課"></label>
+        <label class="field">生字（可以一次打一串字，或每行一個：字 注音 詞語）
+          <textarea id="custom-text" rows="10" placeholder="貓狗書包&#10;山 ㄕㄢ 高山&#10;快 ㄎㄨㄞˋ 快樂"></textarea>
+        </label>
+        <p class="note small">只要輸入字，按「自動找注音和詞語」就會查好（需要網路）。詞語會在遊戲朗讀時念出來，可以在下面的建議裡換。至少 4 個字。</p>
+        <div id="custom-suggest" class="custom-suggest hidden"></div>
+        <div class="row"><button class="btn alt2" data-act="custom-fill">🔍 自動找注音和詞語</button><button class="btn" data-act="custom-save">儲存</button></div>
+        <p id="custom-msg" class="note small err"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/lookup.js"></script>
+  <script src="js/strokes.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

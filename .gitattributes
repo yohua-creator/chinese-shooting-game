@@ -1,0 +1,4 @@
+# 統一換行字元，避免不同電腦產生無意義的差異
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
