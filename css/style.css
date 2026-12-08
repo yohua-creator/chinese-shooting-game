@@ -5,6 +5,7 @@
   --bg1: #0b0630; --bg2: #2a1a7a;
   --yellow: #ffd166; --pink: #ff6b9a; --cyan: #7cf3ff; --purple: #5a4a9e; --ink: #2b1c6b;
   --kai: "BiauKai", "標楷體", "DFKai-SB", "Kaiti TC", "STKaiti", "Noto Serif TC", "PMingLiU", serif;
+  --ming: "PMingLiU", "新細明體", "MingLiU", "細明體", "Apple LiSung", "LiSong Pro", "Songti TC", "Noto Serif TC", serif;
   --plain: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
   /* 介面文字用注音字型（每個字右邊自動帶注音）；答案字、輸入框不用 */
   --sans: "BpmfHuninn", var(--plain);
@@ -143,7 +144,7 @@ h2 { margin: 0; font-size: 30px; }
     linear-gradient(to bottom, transparent calc(50% - 1px), rgba(255,107,107,.45) calc(50% - 1px), rgba(255,107,107,.45) calc(50% + 1px), transparent calc(50% + 1px)); }
 .cert-box img { width: 100%; height: 100%; display: block; }
 .cert-ans { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 6px; }
-.cert-ans-c { font-family: var(--kai); font-size: 28px; }
+.cert-ans-c { font-family: var(--ming); font-size: 28px; }
 .cert-ans .zy { font-size: 16px; color: #c2185b; }
 .cert-mark { font-size: 14px; font-weight: bold; }
 .cert-cell.ok .cert-mark { color: #2e9d4f; }

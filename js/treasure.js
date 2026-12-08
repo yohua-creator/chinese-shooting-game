@@ -463,12 +463,6 @@ ZZ.Treasure = (() => {
     }
     // 轉成筆劃資料的座標（1024，y 軸朝上，基線 900）
     userStrokes() { return this.inks.map(st => st.map(([x, y]) => [x / this.k, 900 - y / this.k])); }
-    template(fill) {
-      const c = this.c;
-      c.save(); c.scale(this.k, -this.k); c.translate(0, -900);
-      this.data.paths.forEach((p, i) => { c.fillStyle = typeof fill === 'function' ? fill(i) : fill; c.fill(p); });
-      c.restore();
-    }
     draw() {
       const c = this.c;
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -487,8 +481,8 @@ ZZ.Treasure = (() => {
         for (let i = 1; i < st.length; i++) c.lineTo(st[i][0], st[i][1]);
         c.stroke();
       }
-      // 寫錯：淡淡的正確字（新細明體）＋紅色標出沒寫對的筆劃（筆劃資料）
-      if (this.missing) { ref('rgba(255,120,150,0.3)'); this.template(i => (this.missing.has(i) ? 'rgba(255,60,100,0.75)' : 'rgba(0,0,0,0)')); }
+      // 寫錯：淡淡的正確字＋沒寫對的筆劃塗紅（都用新細明體）
+      if (this.missing) { ref('rgba(255,120,150,0.3)'); ZZ.Strokes.drawRefMissing(c, this.ch, this.data, this.missing, 0, 0, this.size, 'rgba(255,60,100,0.8)'); }
     }
     toggleHint() { this.hint = !this.hint; this.draw(); return this.hint; }
     check(missing) { this.locked = true; this.missing = new Set(missing); this.draw(); }

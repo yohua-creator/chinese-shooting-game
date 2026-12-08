@@ -766,7 +766,7 @@ ZZ.Game = (() => {
     }
 
     drawPad(c) {
-      const w = this.w, s = PAD.size / 1024;
+      const w = this.w;
       this.drawPrompt(c, PROMPT2.x, PROMPT2.y, w.ch.z, '寫出這個字', 110, 300, 62);
       // 底板
       c.save();
@@ -777,15 +777,7 @@ ZZ.Game = (() => {
       c.moveTo(PAD.x + PAD.size / 2, PAD.y); c.lineTo(PAD.x + PAD.size / 2, PAD.y + PAD.size);
       c.moveTo(PAD.x, PAD.y + PAD.size / 2); c.lineTo(PAD.x + PAD.size, PAD.y + PAD.size / 2);
       c.stroke(); c.setLineDash([]);
-      // 標準字形（提示＝淡灰色描紅；跳過＝粉紅色顯示答案）
-      const drawTemplate = fill => {
-        c.save();
-        c.beginPath(); c.rect(PAD.x, PAD.y, PAD.size, PAD.size); c.clip();
-        c.translate(PAD.x, PAD.y); c.scale(s, -s); c.translate(0, -900);
-        w.data.paths.forEach((p, i) => { c.fillStyle = typeof fill === 'function' ? fill(i) : fill; c.fill(p); });
-        c.restore();
-      };
-      // 參照字用新細明體；寫錯時的紅色筆劃仍用筆劃資料標出沒寫對的那一筆
+      // 參照字（描紅、提示、答案、寫對、寫錯）全部用新細明體
       const ref = color => ZZ.Strokes.drawRef(c, w.ch.c, PAD.x, PAD.y, PAD.size, color);
       if (w.reveal > 0) ref(`rgba(255,107,154,${Math.min(0.85, w.reveal * 1.5)})`);
       else if (w.good > 0) ref(`rgba(60,200,120,${Math.min(0.5, w.good * 1.5)})`); // 寫對了：綠色的正確字疊在字跡下面
@@ -798,7 +790,7 @@ ZZ.Game = (() => {
       if (w.check) {
         const a = Math.min(1, w.check.t * 2);
         ref(`rgba(255,120,150,${0.35 * a})`);
-        drawTemplate(i => (w.check.missing.has(i) ? `rgba(255,60,100,${0.75 * a})` : 'rgba(0,0,0,0)'));
+        ZZ.Strokes.drawRefMissing(c, w.ch.c, w.data, w.check.missing, PAD.x, PAD.y, PAD.size, `rgba(255,60,100,${0.8 * a})`);
       }
       c.restore();
       // 按鈕
@@ -861,7 +853,7 @@ ZZ.Game = (() => {
         c.beginPath(); c.arc(x + G.size - 4, y + 4, 13, 0, Math.PI * 2); c.fill();
         c.fillStyle = '#fff'; c.font = `bold 16px ${SANS}`; c.textAlign = 'center';
         c.fillText(g.ok ? '✔' : '✘', x + G.size - 4, y + 5);
-        if (!g.ok) { c.font = `bold 22px ${KAI}`; c.fillStyle = '#ff6b9a'; c.fillText(g.c, x + 14, y + G.size - 14); }
+        if (!g.ok) { c.font = `22px ${ZZ.Strokes.REF_FONT}`; c.fillStyle = '#ff6b9a'; c.fillText(g.c, x + 14, y + G.size - 14); }
       });
       c.restore();
     }

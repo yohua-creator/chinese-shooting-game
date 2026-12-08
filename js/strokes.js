@@ -153,5 +153,30 @@ ZZ.Strokes = (() => {
     c.restore();
   }
 
-  return { load, match, judge, drawRef, setThreshold: t => { JUDGE_THRESHOLD = t; } };
+  // 寫錯時：只把新細明體字裡「沒寫對的筆劃」那一塊塗成 color
+  // （用筆劃資料的位置當遮罩，筆劃放粗一點涵蓋明體和楷體的位置差）
+  let off = null;
+  function drawRefMissing(c, ch, data, missing, x, y, size, color) {
+    if (!missing || !missing.size) return;
+    const dpr = c.getTransform().a || 1;
+    const px = Math.ceil(size * dpr);
+    if (!off) off = document.createElement('canvas');
+    off.width = px; off.height = px;
+    const o = off.getContext('2d');
+    o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.save();
+    const k = size / 1024;
+    o.scale(k, -k); o.translate(0, -900);
+    o.fillStyle = o.strokeStyle = '#000'; o.lineWidth = 70; o.lineJoin = o.lineCap = 'round';
+    data.paths.forEach((p, i) => { if (missing.has(i)) { o.fill(p); o.stroke(p); } });
+    o.restore();
+    o.globalCompositeOperation = 'source-in';
+    drawRef(o, ch, 0, 0, size, color);
+    o.globalCompositeOperation = 'source-over';
+    c.save();
+    c.drawImage(off, 0, 0, px, px, x, y, size, size);
+    c.restore();
+  }
+
+  return { load, match, judge, drawRef, drawRefMissing, REF_FONT, setThreshold: t => { JUDGE_THRESHOLD = t; } };
 })();
