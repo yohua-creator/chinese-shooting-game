@@ -38,11 +38,13 @@
         <button class="btn ghost small" data-act="to-profiles">⇦ 換人</button>
         <span id="home-player" class="player-tag"></span>
       </div>
-      <div class="coin-wallet">🪙 <b id="home-coins">0</b> 金幣</div>
+      <div class="coin-wallet">🪙 <b id="home-coins">0</b> 金幣　👍 <b id="home-thumbs">0</b>　⭐ <b id="home-stars">0</b></div>
       <h1 class="logo">🚀 字字太空戰</h1>
       <div class="menu">
         <button class="btn big" data-act="to-sets">🚀 開始遊戲</button>
+        <button class="btn big gold" data-act="to-island-sets">🎁 寶藏島</button>
         <button class="btn big alt3" data-act="to-practice-sets">✏️ 練習寫字</button>
+        <button class="btn big alt" data-act="to-vouchers">🎟️ 兌換券 <span id="voucher-count" class="badge"></span></button>
         <button class="btn big alt2" data-act="to-records">📜 練習紀錄（家長）</button>
         <button class="btn big alt" data-act="to-mistakes">📒 錯字本 <span id="mistake-count" class="badge"></span></button>
         <button class="btn big alt2" data-act="to-settings">⚙️ 設定</button>
@@ -110,6 +112,74 @@
         </div>
       </div>
     </section>
+
+    <!-- 寶藏島 -->
+    <section id="scr-island" class="screen hidden island-screen">
+      <div class="topbar">
+        <button class="btn ghost small" data-t="quit">⇦ 離開</button>
+        <h2 id="isl-title"></h2>
+        <span id="isl-wallet" class="mini-wallet"></span>
+      </div>
+      <p id="isl-note" class="note"></p>
+      <div id="isl-grid" class="chest-grid"></div>
+      <div id="isl-boss" class="boss-wrap hidden"></div>
+      <div id="isl-challenge" class="tz-overlay hidden"></div>
+      <div id="isl-open" class="tz-overlay open-overlay hidden"></div>
+    </section>
+
+    <!-- 寶藏島結算 -->
+    <section id="scr-island-result" class="screen hidden">
+      <div id="isl-result" class="card result-card island-result"></div>
+    </section>
+
+    <!-- 兌換券 -->
+    <section id="scr-vouchers" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-home">⇦ 返回</button>
+        <h2>🎟️ 兌換券</h2>
+        <button class="btn ghost small" data-r="parent">🔐 家長設定</button>
+      </div>
+      <div id="v-wallet" class="wallet-row"></div>
+      <h3 class="sec-title">可以換的獎勵</h3>
+      <div id="v-rewards" class="reward-list"></div>
+      <h3 class="sec-title">我的兌換券</h3>
+      <div id="v-list" class="voucher-list"></div>
+    </section>
+
+    <!-- 家長設定（兌換獎勵、寶箱紀錄） -->
+    <section id="scr-parent" class="screen hidden">
+      <div class="topbar">
+        <button class="btn ghost small" data-act="to-vouchers">⇦ 返回</button>
+        <h2>🔐 家長設定</h2>
+        <span></span>
+      </div>
+      <div class="card settings">
+        <div class="set-row"><span>兌換獎勵（全家共用）</span><button class="btn small" data-r="p-add">＋ 新增獎勵</button></div>
+        <div id="p-rewards"></div>
+        <p class="note small">參考：寶藏島一輪（約 12 個寶箱）大約可得 150–270 🪙、2 個 👍、2 個 ⭐（含島主大寶箱）。</p>
+        <div class="row"><button class="btn" data-r="p-save">儲存</button></div>
+        <p id="p-msg" class="note small"></p>
+      </div>
+      <div class="card settings">
+        <div class="set-row"><span>各字最近 5 次寶箱等級：<b id="p-player"></b></span></div>
+        <p class="note small">🥇 一次就對　🥈 沒用提示　🪵 用了提示　🔒 沒打開。紅色的字常需要提示，可以多練習。</p>
+        <div id="p-hist" class="hist-list"></div>
+      </div>
+    </section>
+
+    <!-- 家長確認（算術題） -->
+    <div id="gate" class="tz-overlay hidden">
+      <div class="card gate-card">
+        <h3 id="gate-why">請家長回答</h3>
+        <div id="gate-q" class="gate-q"></div>
+        <input id="gate-in" type="number" inputmode="numeric" autocomplete="off">
+        <p id="gate-msg" class="note small err"></p>
+        <div class="row center">
+          <button class="btn ghost" data-r="gate-cancel">取消</button>
+          <button class="btn" data-r="gate-ok">確定</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 結算 -->
     <section id="scr-result" class="screen hidden">
@@ -209,6 +279,8 @@
   <script src="js/lookup.js"></script>
   <script src="js/strokes.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/treasure.js"></script>
+  <script src="js/rewards.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -25,19 +25,30 @@
     home() {
       const p = S.current();
       $('#home-player').textContent = `${p.avatar} ${p.name}`;
-      $('#home-coins').textContent = S.coins().toLocaleString();
+      const w = S.wallet();
+      $('#home-coins').textContent = w.coin.toLocaleString();
+      $('#home-thumbs').textContent = w.thumb;
+      $('#home-stars').textContent = w.star;
+      const pending = S.vouchers().filter(v => v.status === 'pending').length;
+      $('#voucher-count').textContent = pending || '';
+      $('#voucher-count').classList.toggle('hidden', !pending);
       const n = Object.keys(S.mistakes()).length;
       $('#mistake-count').textContent = n || '';
       $('#mistake-count').classList.toggle('hidden', !n);
     },
     sets() {
-      const practice = pickMode === 'practice';
-      $('#sets-title').textContent = practice ? '✏️ 選擇要練習寫字的字表' : '選擇字表';
-      $('#sets-note').classList.toggle('hidden', !practice);
+      const practice = pickMode === 'practice', treasure = pickMode === 'treasure';
+      $('#sets-title').textContent = practice ? '✏️ 選擇要練習寫字的字表' : treasure ? '🎁 選一座寶藏島' : '選擇字表';
+      $('#sets-note').textContent = treasure ? '每個寶箱用一個字鎖住：認出字、寫對字就能打開，開出 🪙、👍 或 ⭐！'
+        : '每個字先描 3 次，再自己寫 1 次，全部寫完可以拿到完成證明！';
+      $('#sets-note').classList.toggle('hidden', !practice && !treasure);
       const log = S.practiceLog();
       $('#set-list').innerHTML = allSets().map(s => {
         let meta;
-        if (practice) {
+        if (treasure) {
+          const b = S.treasureBest(s.id);
+          meta = `<span>🎁 ${s.chars.length} 個寶箱</span><span>${b ? `最多 🥇 ${b.gold} 個　玩過 ${b.plays} 次` : '還沒去過'}</span>`;
+        } else if (practice) {
           const n = log.filter(e => e.setId === s.id).length;
           meta = `<span>✏️ ${s.chars.length} 個字</span><span>${n ? `練習過 ${n} 次` : '還沒練習過'}</span>`;
         } else {
@@ -45,7 +56,7 @@
           const stars = [1, 2, 3].map(i => `<span class="${pr && pr.stars >= i ? 'on' : ''}">★</span>`).join('');
           meta = `<span class="mini-stars">${stars}</span>${pr ? `<span>最高 ${pr.best} 分</span>` : '<span>還沒玩過</span>'}`;
         }
-        return `<button class="set-card${practice ? ' practice' : ''}" data-sid="${s.id}">
+        return `<button class="set-card${practice ? ' practice' : treasure ? ' treasure' : ''}" data-sid="${s.id}">
           <div class="set-name">${esc(s.name)}${s.builtin ? '' : ' <small class="tag">自訂</small>'}</div>
           <div class="set-chars">${esc(s.chars.map(c => c.c).join(' '))}</div>
           <div class="set-meta">${meta}</div>
@@ -84,7 +95,16 @@
         <span><button class="btn small alt2" data-edit="${s.id}">編輯</button> <button class="btn small danger" data-del="${s.id}">刪除</button></span></div>`).join('')
         : '<p class="note small">還沒有自訂字表。</p>';
     },
+    vouchers() { ZZ.Rewards.renderVouchers(); },
+    parent() { ZZ.Rewards.renderParent(); },
   };
+  ZZ.UI = { show };
+
+  // ---------- 寶藏島 ----------
+  function startTreasure(set) {
+    if (game) { game.destroy(); game = null; }
+    ZZ.Treasure.start(set, { onQuit: () => show('sets') });
+  }
 
   // ---------- 開始遊戲 ----------
   function startLevel(level) {
@@ -298,6 +318,8 @@
     'to-home'() { show('home'); },
     'to-sets'() { pickMode = 'game'; show('sets'); },
     'to-practice-sets'() { pickMode = 'practice'; show('sets'); },
+    'to-island-sets'() { ZZ.Treasure.quit(); pickMode = 'treasure'; show('sets'); },
+    'to-vouchers'() { show('vouchers'); },
     'to-records'() { show('records'); },
     'print-cert'() { window.print(); },
     'practice-again'() { if (lastPractice) startPractice(lastPractice); },
@@ -362,7 +384,7 @@
     }
     if (t.dataset.sid) {
       const s = allSets().find(x => x.id === t.dataset.sid);
-      if (s) (pickMode === 'practice' ? startPractice(s) : startLevel(s));
+      if (s) (pickMode === 'practice' ? startPractice(s) : pickMode === 'treasure' ? startTreasure(s) : startLevel(s));
       return;
     }
     if (t.dataset.rec) { const e = S.practiceLog().find(x => x.id === t.dataset.rec); if (e) showCert(e, false); return; }

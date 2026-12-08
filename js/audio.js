@@ -54,6 +54,12 @@ ZZ.Audio = (() => {
     win() { if (sfxOn()) [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.22, vol: 0.2, delay: i * 0.13 })); },
     lose() { if (sfxOn()) [392, 330, 262, 196].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.3, vol: 0.2, delay: i * 0.2 })); },
     click() { if (sfxOn()) tone({ freq: 660, type: 'sine', dur: 0.06, vol: 0.12 }); },
+    // 寶藏島
+    unlock() { if (sfxOn()) { tone({ freq: 1200, type: 'square', dur: 0.05, vol: 0.1 }); tone({ freq: 1600, type: 'square', dur: 0.06, vol: 0.1, delay: 0.07 }); } },
+    chest() { if (sfxOn()) { noise({ dur: 0.25, vol: 0.25, cutoff: 500 }); tone({ freq: 330, to: 660, type: 'triangle', dur: 0.35, vol: 0.2, delay: 0.1 }); } },
+    coin() { if (sfxOn()) [988, 1319].forEach((f, i) => tone({ freq: f, type: 'square', dur: 0.12, vol: 0.08, delay: i * 0.08 })); },
+    thumb() { if (sfxOn()) [523, 784, 1047].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.18, vol: 0.18, delay: i * 0.09 })); },
+    star() { if (sfxOn()) [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone({ freq: f, type: 'sine', dur: 0.3, vol: 0.18, delay: i * 0.08 })); },
   };
 
   // 背景音樂：簡單的太空感琶音循環
