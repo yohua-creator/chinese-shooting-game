@@ -366,12 +366,12 @@ ZZ.Game = (() => {
       const w = this.w;
       if (w.stage === 'trace') {
         if (res.ok) {
-          w.traced++; w.locked = true;
+          w.traced++; w.locked = true; w.good = 0.001;
           ZZ.Audio.sfx.stroke();
           const done = w.traced >= PRACTICE_TRACES;
           this.texts.push({ x: PAD.x + PAD.size / 2, y: PAD.y - 70, text: done ? '描好了！換你自己寫寫看' : `很好！描寫 ${w.traced} / ${PRACTICE_TRACES}`, life: 1.3, color: '#9dffb0', size: 32 });
           this.after(0.9, () => {
-            w.inks = []; w.locked = false;
+            w.inks = []; w.locked = false; w.good = 0;
             if (done) { w.stage = 'free'; w.showHint = false; w.hintUsed = false; }
           });
         } else this.practiceRetry(res, '沿著淡淡的字再描一次');
@@ -379,7 +379,7 @@ ZZ.Game = (() => {
       }
       // 自己寫
       if (res.ok) {
-        w.locked = true;
+        w.locked = true; w.good = 0.001;
         if (!w.wrongOnce) ZZ.Store.recordRight(w.ch);
         this.gallery.push({ c: w.ch.c, z: w.ch.z, inks: w.inks, ok: !w.wrongOnce && !w.hintUsed });
         ZZ.Audio.sfx.combo();
@@ -467,7 +467,7 @@ ZZ.Game = (() => {
     }
 
     writeSuccess() {
-      const w = this.w; w.locked = true;
+      const w = this.w; w.locked = true; w.good = 0.001;
       this.gallery.push({ c: w.ch.c, inks: w.inks, ok: true });
       if (w.wrongOnce) { this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo); } // 這個字已算過一次錯
       else this.hitRight(w.ch);
@@ -508,6 +508,7 @@ ZZ.Game = (() => {
       if (!w) return;
       if (w.check) w.check.t += dt;
       if (w.reveal > 0) w.reveal += dt;
+      if (w.good > 0) w.good += dt;
       if (this.challenge && !w.locked) {
         w.timeLeft -= dt;
         if (w.timeLeft <= 0) { w.timeLeft = 0; this.writeFail(); }
@@ -787,6 +788,7 @@ ZZ.Game = (() => {
       // 參照字用新細明體；寫錯時的紅色筆劃仍用筆劃資料標出沒寫對的那一筆
       const ref = color => ZZ.Strokes.drawRef(c, w.ch.c, PAD.x, PAD.y, PAD.size, color);
       if (w.reveal > 0) ref(`rgba(255,107,154,${Math.min(0.85, w.reveal * 1.5)})`);
+      else if (w.good > 0) ref(`rgba(60,200,120,${Math.min(0.5, w.good * 1.5)})`); // 寫對了：綠色的正確字疊在字跡下面
       else if (w.showHint) ref(w.stage === 'trace' ? 'rgba(120,120,170,0.28)' : 'rgba(120,120,160,0.18)');
       // 小朋友的字跡
       const ink = w.inks.concat(w.stroke ? [w.stroke] : []);

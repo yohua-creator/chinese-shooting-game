@@ -265,10 +265,10 @@ ZZ.Treasure = (() => {
     if (!pad.inks.length) { $('#ch-msg').textContent = '先寫字喔！'; return; }
     const res = ZZ.Strokes.judge(pad.data, pad.userStrokes());
     if (res.ok) {
-      c.writeOK = true; pad.locked = true;
+      c.writeOK = true; pad.success();
       ZZ.Audio.sfx.unlock();
       $('#ch-msg').textContent = c.fails || c.hintUsed ? '寫對了！🔓' : '太棒了！一次就寫對 🔓';
-      setTimeout(() => (c.boss ? nextBossChar() : finishChest()), 900);
+      setTimeout(() => (c.boss ? nextBossChar() : finishChest()), 1400);
       return;
     }
     c.fails++;
@@ -476,6 +476,7 @@ ZZ.Treasure = (() => {
       // 參照字用新細明體
       const ref = color => ZZ.Strokes.drawRef(c, this.ch, 0, 0, this.size, color);
       if (this.revealed) ref('rgba(255,107,154,0.8)');
+      else if (this.good) ref('rgba(60,200,120,0.5)'); // 寫對了：綠色的正確字疊在字跡下面
       else if (this.hint) ref('rgba(120,120,170,0.22)');
       c.strokeStyle = c.fillStyle = this.revealed ? 'rgba(31,26,51,0.4)' : '#1f1a33';
       c.lineCap = c.lineJoin = 'round';
@@ -494,6 +495,7 @@ ZZ.Treasure = (() => {
     reset() { this.inks = []; this.missing = null; this.locked = false; this.draw(); }
     clear() { if (this.locked) return; this.inks = []; this.draw(); }
     reveal() { this.revealed = true; this.missing = null; this.draw(); }
+    success() { this.locked = true; this.good = true; this.draw(); }
     destroy() {
       const cv = this.cv;
       cv.removeEventListener('pointerdown', this.onDown);

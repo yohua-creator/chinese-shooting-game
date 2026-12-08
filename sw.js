@@ -1,6 +1,6 @@
 // 離線快取：讓遊戲在網路不穩或沒有網路時也能開、也能寫字
 // 更新遊戲檔案時，把 VERSION 加 1，玩家下次開啟就會換成新版
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `zizi-shell-${VERSION}`;
 const DATA = 'zizi-data-v1'; // 筆劃資料、注音查詢結果（不隨版本清除）
 const STROKE_CDN = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/';
