@@ -85,6 +85,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1 -Lan
 | `js/treasure.js` | 寶藏島（開寶箱）模式 |
 | `js/rewards.js` | 兌換券、家長確認（算術題）、家長設定 |
 | `fonts/` | 注音粉圓字型（BpmfHuninn，介面文字自動帶注音；OFL 授權，來源 github.com/ButTaiwan/bpmfvs） |
+| `js/bpmf.js`、`js/bpmf-table.js` | 破音字讀音：生字依它的注音、詞語依教育部《重編國語辭典修訂本》（規則在 `bpmf.js` 的 `RULES`，格式「詞\|第幾個字\|讀音」） |
 | `js/main.js` | 畫面切換與選單 |
 
 ## 可調整的參數

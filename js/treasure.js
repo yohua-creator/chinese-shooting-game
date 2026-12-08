@@ -67,12 +67,12 @@ ZZ.Treasure = (() => {
       if (ch.state === 'opened') {
         cls = `${ch.tier} open`;
         status = `${TIER[ch.tier].icon} ${REWARD[ch.reward.type]}${ch.reward.type === 'coin' ? ' ' + ch.reward.amount : ''}`;
-        label = `<span class="chest-char">${esc(ch.ch.c)}</span>`;
+        label = `<span class="chest-char">${esc(ZZ.Bpmf.char(ch.ch.c, ch.ch.z))}</span>`;
       } else if (ch.state === 'locked') {
         cls = 'plain locked'; status = '🔁 再開一次';
       } else if (ch.state === 'failed') {
         cls = 'plain failed'; status = '下次加油';
-        label = `<span class="chest-char">${esc(ch.ch.c)}</span>`;
+        label = `<span class="chest-char">${esc(ZZ.Bpmf.char(ch.ch.c, ch.ch.z))}</span>`;
       }
       const lockedRetryWait = ch.state === 'locked' && R.chests.some(x => x.state === 'new');
       const disabled = ch.state === 'opened' || ch.state === 'failed' || lockedRetryWait;
@@ -100,6 +100,17 @@ ZZ.Treasure = (() => {
       const nb = bossChars().length;
       boss.innerHTML = `<button class="boss-chest" data-t="boss">${chestArt('gold boss')}<div><b>👑 島主大寶箱</b><br>${nb ? `再寫 ${nb} 個字，` : ''}一定開出 ⭐</div></button>`;
     }
+  }
+
+  // 詞語拆成一個一個字（每個字帶著選好的讀音）：生字用它自己的注音，其他字依詞的讀音規則
+  function wordUnits(ch) {
+    const full = ZZ.Bpmf.apply([...ch.w].map(x => (x === ch.c ? ZZ.Bpmf.char(x, ch.z) : x)).join(''));
+    const units = [];
+    for (const cp of Array.from(full)) {
+      if (units.length && /[\u{E0100}-\u{E01EF}]/u.test(cp)) units[units.length - 1] += cp;
+      else units.push(cp);
+    }
+    return units;
   }
 
   // ---------- 認字鎖 ----------
@@ -164,7 +175,7 @@ ZZ.Treasure = (() => {
       else if (qtype === 'audio') prompt = `<div class="q-label">聽聽看，是哪一個字？</div><button class="speak-big" data-t="say">🔊</button>`;
       else {
         const i = [...ch.w].indexOf(ch.c);
-        const word = [...ch.w].map((c, k) => (k === i ? '<span class="blank">？</span>' : esc(c))).join('');
+        const word = wordUnits(ch).map((u, k) => (k === i ? '<span class="blank">？</span>' : esc(u))).join('');
         prompt = `<div class="q-label">哪一個字可以填進去？</div><div class="q-word">${word}</div><button class="speak-small" data-t="say-word">🔊</button>`;
       }
     }
@@ -225,7 +236,7 @@ ZZ.Treasure = (() => {
     const data = R.strokes[c.ch.c];
     if (!data) { c.noData = true; c.writeOK = true; finishChest(); return; }
     const el = $('#isl-challenge');
-    const w = c.ch.w && c.ch.w.includes(c.ch.c) ? [...c.ch.w].map(x => (x === c.ch.c ? '<span class="blank">？</span>' : esc(x))).join('') : '';
+    const w = c.ch.w && c.ch.w.includes(c.ch.c) ? wordUnits(c.ch).map(u => (Array.from(u)[0] === c.ch.c ? '<span class="blank">？</span>' : esc(u))).join('') : '';
     el.innerHTML = `<div class="ch-panel write">
       ${stepsHTML(2)}
       <div class="w-wrap">

@@ -58,7 +58,7 @@
         }
         return `<button class="set-card${practice ? ' practice' : treasure ? ' treasure' : ''}" data-sid="${s.id}">
           <div class="set-name">${esc(s.name)}${s.builtin ? '' : ' <small class="tag">自訂</small>'}</div>
-          <div class="set-chars">${esc(s.chars.map(c => c.c).join(' '))}</div>
+          <div class="set-chars">${s.chars.map(c => esc(ZZ.Bpmf.char(c.c, c.z))).join(" ")}</div>
           <div class="set-meta">${meta}</div>
         </button>`;
       }).join('');
@@ -418,5 +418,6 @@
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.warn('離線快取註冊失敗', err)));
   }
 
+  ZZ.Bpmf.watch(document.getElementById("app"));
   show(S.current() ? 'home' : 'profiles');
 })();
