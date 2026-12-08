@@ -246,7 +246,7 @@ ZZ.Treasure = (() => {
     </div>`;
     el.classList.remove('hidden');
     if (pad) pad.destroy();
-    pad = new Pad($('#w-canvas'), data);
+    pad = new Pad($('#w-canvas'), data, c.ch.c);
   }
 
   function submitWrite() {
@@ -416,8 +416,8 @@ ZZ.Treasure = (() => {
 
   // ---------- 手寫格 ----------
   class Pad {
-    constructor(canvas, data) {
-      this.cv = canvas; this.data = data; this.c = canvas.getContext('2d');
+    constructor(canvas, data, ch) {
+      this.cv = canvas; this.data = data; this.ch = ch; this.c = canvas.getContext('2d');
       this.inks = []; this.stroke = null; this.locked = false;
       this.hint = false; this.missing = null; this.revealed = false;
       const r = canvas.getBoundingClientRect();
@@ -462,8 +462,10 @@ ZZ.Treasure = (() => {
       const c = this.c;
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       c.clearRect(0, 0, this.size, this.size);
-      if (this.revealed) this.template('rgba(255,107,154,0.8)');
-      else if (this.hint) this.template('rgba(120,120,170,0.22)');
+      // 參照字用新細明體
+      const ref = color => ZZ.Strokes.drawRef(c, this.ch, 0, 0, this.size, color);
+      if (this.revealed) ref('rgba(255,107,154,0.8)');
+      else if (this.hint) ref('rgba(120,120,170,0.22)');
       c.strokeStyle = c.fillStyle = this.revealed ? 'rgba(31,26,51,0.4)' : '#1f1a33';
       c.lineCap = c.lineJoin = 'round';
       c.lineWidth = Math.max(6, this.size * 0.045);
@@ -473,7 +475,8 @@ ZZ.Treasure = (() => {
         for (let i = 1; i < st.length; i++) c.lineTo(st[i][0], st[i][1]);
         c.stroke();
       }
-      if (this.missing) this.template(i => (this.missing.has(i) ? 'rgba(255,60,100,0.75)' : 'rgba(255,120,150,0.3)'));
+      // 寫錯：淡淡的正確字（新細明體）＋紅色標出沒寫對的筆劃（筆劃資料）
+      if (this.missing) { ref('rgba(255,120,150,0.3)'); this.template(i => (this.missing.has(i) ? 'rgba(255,60,100,0.75)' : 'rgba(0,0,0,0)')); }
     }
     toggleHint() { this.hint = !this.hint; this.draw(); return this.hint; }
     check(missing) { this.locked = true; this.missing = new Set(missing); this.draw(); }

@@ -69,6 +69,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1 -Lan
 - 開箱三選一：80% 🪙 金幣（數量依等級）、15% 👍、5% ⭐；連續 19 個沒出 ⭐，第 20 個必出。全部開完後的「島主大寶箱」必出 ⭐。
 - 🔖 是錯字本的字，打開多 5 金幣。
 - 「🎟️ 兌換券」：孩子用 🪙／👍／⭐ 換家長設定的獎勵；家長答對算術題才能「兌現」或「退回」，也能進「家長設定」編輯獎勵、看各字寶箱等級紀錄。
+- 介面文字都用注音字型（每個字右邊有注音）；認字題的答案選項不加注音，以免看出答案。寫字的參照字（描紅、提示、答案）用新細明體，沒有新細明體的裝置（例如 iPad）會改用其他明體。
 - 機率、金幣範圍：`js/storage.js` 的 `CHEST_ODDS`、`CHEST_COINS`、`STAR_PITY`；寫字次數、島主字數：`js/treasure.js` 開頭。
 
 ## 檔案
@@ -83,6 +84,7 @@ powershell -ExecutionPolicy Bypass -File serve.ps1 -Lan
 | `js/game.js` | 遊戲主體（認字射擊＋寫字 Boss 戰） |
 | `js/treasure.js` | 寶藏島（開寶箱）模式 |
 | `js/rewards.js` | 兌換券、家長確認（算術題）、家長設定 |
+| `fonts/` | 注音粉圓字型（BpmfHuninn，介面文字自動帶注音；OFL 授權，來源 github.com/ButTaiwan/bpmfvs） |
 | `js/main.js` | 畫面切換與選單 |
 
 ## 可調整的參數

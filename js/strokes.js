@@ -138,5 +138,20 @@ ZZ.Strokes = (() => {
     return { ok, matched, total: T, extra, missing: [...Array(T).keys()].filter(j => !tUsed.has(j)) };
   }
 
-  return { load, match, judge, setThreshold: t => { JUDGE_THRESHOLD = t; } };
+  // 手寫參照字（描紅、提示、顯示答案）用新細明體；沒有新細明體的裝置改用其他明體
+  const REF_FONT = '"PMingLiU","新細明體","MingLiU","細明體","Apple LiSung","LiSong Pro","Songti TC","Noto Serif TC",serif';
+  // 在 (x, y) 開始、邊長 size 的格子裡，把字畫在正中間
+  function drawRef(c, ch, x, y, size, color) {
+    c.save();
+    c.font = `${Math.round(size * 0.84)}px ${REF_FONT}`;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const m = c.measureText(ch);
+    const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    c.fillStyle = color;
+    c.fillText(ch, x + (size - w) / 2 + m.actualBoundingBoxLeft, y + (size - h) / 2 + m.actualBoundingBoxAscent);
+    c.restore();
+  }
+
+  return { load, match, judge, drawRef, setThreshold: t => { JUDGE_THRESHOLD = t; } };
 })();

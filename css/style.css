@@ -1,8 +1,13 @@
+/* 注音粉圓（BpmfHuninn，OFL 授權，見 fonts/）*/
+@font-face { font-family: "BpmfHuninn"; src: url("../fonts/BpmfHuninn-Regular.ttf") format("truetype"); font-display: swap; }
+
 :root {
   --bg1: #0b0630; --bg2: #2a1a7a;
   --yellow: #ffd166; --pink: #ff6b9a; --cyan: #7cf3ff; --purple: #5a4a9e; --ink: #2b1c6b;
   --kai: "BiauKai", "標楷體", "DFKai-SB", "Kaiti TC", "STKaiti", "Noto Serif TC", "PMingLiU", serif;
-  --sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --plain: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  /* 介面文字用注音字型（每個字右邊自動帶注音）；答案字、輸入框不用 */
+  --sans: "BpmfHuninn", var(--plain);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -68,7 +73,7 @@ h2 { margin: 0; font-size: 30px; }
 .set-card { font: inherit; color: #fff; text-align: left; cursor: pointer; padding: 20px 22px; border-radius: 22px; border: 3px solid rgba(255, 255, 255, .2); background: linear-gradient(135deg, rgba(124, 243, 255, .18), rgba(255, 107, 154, .15)); }
 .set-card:active { transform: scale(.98); }
 .set-name { font-size: 22px; font-weight: bold; }
-.set-chars { font-family: var(--kai); font-size: 34px; letter-spacing: 6px; margin: 10px 0; line-height: 1.3; }
+.set-chars { font-family: var(--sans); font-size: 34px; letter-spacing: 6px; margin: 10px 0; line-height: 1.3; }
 .set-meta { display: flex; justify-content: space-between; font-size: 17px; color: #d7d0ff; }
 .mini-stars span, .stars span { color: rgba(255, 255, 255, .25); }
 .mini-stars span.on, .stars span.on { color: var(--yellow); text-shadow: 0 0 10px rgba(255, 209, 102, .7); }
@@ -108,7 +113,7 @@ h2 { margin: 0; font-size: 30px; }
 .sugg-char { font-family: var(--kai); font-size: 36px; width: 44px; text-align: center; }
 .sugg-row .zy { font-size: 16px; color: #ffb3cf; min-width: 26px; }
 .sugg-words { display: flex; flex-wrap: wrap; gap: 6px; }
-.sugg { font-family: var(--kai); font-size: 22px; padding: 4px 12px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .3); background: transparent; color: #fff; cursor: pointer; }
+.sugg { font-family: var(--sans); font-size: 22px; padding: 4px 12px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .3); background: transparent; color: #fff; cursor: pointer; }
 .sugg.on { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
 
 /* 練習寫字 */
@@ -122,8 +127,8 @@ h2 { margin: 0; font-size: 30px; }
 .cert-inner { border: 6px double #d4a24c; border-radius: 12px; padding: 22px 28px; text-align: center; background:
   radial-gradient(circle at 0 0, rgba(255, 209, 102, .25), transparent 30%), radial-gradient(circle at 100% 100%, rgba(255, 107, 154, .15), transparent 30%); }
 .cert-medal { font-size: 56px; line-height: 1; }
-.cert-title { font-family: var(--kai); font-size: 42px; margin: 6px 0 10px; color: #8a5a00; letter-spacing: 6px; }
-.cert-text { font-family: var(--kai); font-size: 24px; line-height: 1.7; margin: 0 0 10px; }
+.cert-title { font-family: var(--sans); font-size: 42px; margin: 6px 0 10px; color: #8a5a00; letter-spacing: 6px; }
+.cert-text { font-family: var(--sans); font-size: 24px; line-height: 1.7; margin: 0 0 10px; }
 .cert-name { font-size: 30px; color: #c2185b; }
 .cert-summary { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 20px; margin-bottom: 14px; }
 .cert-summary b { color: #2e9d4f; font-size: 26px; }
@@ -143,7 +148,7 @@ h2 { margin: 0; font-size: 30px; }
 .cert-mark { font-size: 14px; font-weight: bold; }
 .cert-cell.ok .cert-mark { color: #2e9d4f; }
 .cert-cell.retry .cert-mark { color: #d9534f; }
-.cert-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 20px; font-family: var(--kai); padding: 0 6px; }
+.cert-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 20px; font-family: var(--sans); padding: 0 6px; }
 .sign-line { display: inline-block; width: 200px; border-bottom: 2px solid #3b2a14; vertical-align: bottom; height: 1.2em; }
 #scr-cert .row { margin-top: 18px; }
 
@@ -178,7 +183,7 @@ h2 { margin: 0; font-size: 30px; }
 .mistake-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; width: 100%; max-width: 1100px; }
 .mistake { position: relative; background: #fffdf5; color: var(--ink); border-radius: 20px; padding: 14px; text-align: center; }
 .big-char { font-family: var(--kai); font-size: 72px; line-height: 1.1; }
-.mw { font-family: var(--kai); font-size: 22px; }
+.mw { font-family: var(--sans); font-size: 22px; }
 .mcount { font-size: 14px; color: #7a6fb0; margin-top: 6px; }
 .speak { position: absolute; top: 8px; right: 8px; border: 0; background: #efeaff; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer; }
 .empty { font-size: 26px; grid-column: 1 / -1; text-align: center; }
@@ -197,7 +202,7 @@ h2 { margin: 0; font-size: 30px; }
 .custom-item b { font-size: 19px; }
 .field { display: block; font-size: 19px; margin-bottom: 14px; }
 .field input, .field textarea { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 22px; padding: 10px 14px; border-radius: 14px; border: 0; user-select: text; -webkit-user-select: text; }
-.field textarea { font-family: var(--kai); line-height: 1.5; resize: vertical; }
+.field textarea { font-family: var(--plain); line-height: 1.5; resize: vertical; }
 
 /* ===== 寶藏島 ===== */
 .menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
@@ -218,7 +223,7 @@ h2 { margin: 0; font-size: 30px; }
 .chest-card.st-locked:not(.off) { border-color: #ff8fab; animation: pulse 1.2s ease-in-out infinite; }
 .chest-label { min-height: 58px; display: flex; align-items: center; }
 .chest-label .zy { font-size: 26px; color: #fff3b0; }
-.chest-char { font-family: var(--kai); font-size: 44px; line-height: 1; }
+.chest-char { font-family: var(--sans); font-size: 44px; line-height: 1; }
 .chest-status { font-size: 16px; min-height: 22px; font-weight: bold; }
 .chest-card .mark { position: absolute; top: 6px; right: 8px; font-size: 22px; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 143, 171, .35); } }
@@ -255,7 +260,7 @@ h2 { margin: 0; font-size: 30px; }
 .q-zy { font-size: 70px; }
 .q-zy .zy { color: #ffd1e3; }
 .q-char { font-family: var(--kai); font-size: 120px; line-height: 1.05; background: #fffdf5; color: var(--ink); border-radius: 20px; padding: 0 24px; }
-.q-word { font-family: var(--kai); font-size: 80px; line-height: 1.1; }
+.q-word { font-family: var(--sans); font-size: 80px; line-height: 1.1; }
 .q-word.small { font-size: 44px; }
 .blank { display: inline-block; min-width: 1em; color: var(--pink); border-bottom: 5px solid var(--pink); }
 .speak-big { font-size: 64px; width: 120px; height: 120px; border-radius: 50%; border: 0; background: var(--cyan); cursor: pointer; box-shadow: 0 6px 0 #3aa9b5; }
@@ -269,7 +274,7 @@ h2 { margin: 0; font-size: 30px; }
 .opt.wrong { background: #ff9f9f; box-shadow: 0 6px 0 #c35a5a; }
 .opt[disabled] { cursor: default; }
 .ch-msg { font-size: 22px; min-height: 32px; margin-top: 14px; color: #fff3b0; }
-.ch-msg b { font-family: var(--kai); font-size: 32px; }
+.ch-msg b { font-family: var(--sans); font-size: 32px; }
 
 .w-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
 .w-left { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 120px; }
@@ -346,3 +351,9 @@ h2 { margin: 0; font-size: 30px; }
   .w-btns .btn { font-size: 18px; padding: 12px 14px; }
   .ch-steps { font-size: 15px; }
 }
+/* 輸入框不用注音字型，方便打字 */
+#new-name, .field input, .p-row input, .p-row select, #gate-in { font-family: var(--plain); }
+/* 注音字型只有一種粗細：不要讓瀏覽器假造粗體（注音會糊掉） */
+body, button, input, select, textarea { font-synthesis: none; }
+.logo { text-shadow: 0 3px 0 var(--pink); letter-spacing: 2px; }
+.menu .btn.big { padding: 16px 20px; white-space: nowrap; }

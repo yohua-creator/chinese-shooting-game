@@ -4,7 +4,7 @@ window.ZZ = window.ZZ || {};
 ZZ.Game = (() => {
   const W = 1280, H = 720;
   const KAI = '"BiauKai","標楷體","DFKai-SB","Kaiti TC","STKaiti","Noto Serif TC","PMingLiU",serif';
-  const SANS = '"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+  const SANS = '"BpmfHuninn","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
   const PHASE1_TIME = 180;           // 秒
   const WRITE_COUNT = 5;             // 階段二寫字數
   const WRITE_TIME_CHALLENGE = 30;   // 挑戰模式每字秒數
@@ -784,8 +784,10 @@ ZZ.Game = (() => {
         w.data.paths.forEach((p, i) => { c.fillStyle = typeof fill === 'function' ? fill(i) : fill; c.fill(p); });
         c.restore();
       };
-      if (w.reveal > 0) drawTemplate(`rgba(255,107,154,${Math.min(0.85, w.reveal * 1.5)})`);
-      else if (w.showHint) drawTemplate(w.stage === 'trace' ? 'rgba(120,120,170,0.28)' : 'rgba(120,120,160,0.18)');
+      // 參照字用新細明體；寫錯時的紅色筆劃仍用筆劃資料標出沒寫對的那一筆
+      const ref = color => ZZ.Strokes.drawRef(c, w.ch.c, PAD.x, PAD.y, PAD.size, color);
+      if (w.reveal > 0) ref(`rgba(255,107,154,${Math.min(0.85, w.reveal * 1.5)})`);
+      else if (w.showHint) ref(w.stage === 'trace' ? 'rgba(120,120,170,0.28)' : 'rgba(120,120,160,0.18)');
       // 小朋友的字跡
       const ink = w.inks.concat(w.stroke ? [w.stroke] : []);
       this.drawInk(c, ink, PAD.x, PAD.y, 1, w.reveal > 0 ? 'rgba(31,26,51,0.45)' : '#1f1a33');
@@ -793,7 +795,8 @@ ZZ.Game = (() => {
       // 沒寫對的筆劃顏色較深
       if (w.check) {
         const a = Math.min(1, w.check.t * 2);
-        drawTemplate(i => (w.check.missing.has(i) ? `rgba(255,60,100,${0.75 * a})` : `rgba(255,120,150,${0.35 * a})`));
+        ref(`rgba(255,120,150,${0.35 * a})`);
+        drawTemplate(i => (w.check.missing.has(i) ? `rgba(255,60,100,${0.75 * a})` : 'rgba(0,0,0,0)'));
       }
       c.restore();
       // 按鈕
