@@ -104,7 +104,109 @@ ZZ.Strokes = (() => {
     return user.map(st => st.map(([x, y]) => [tb.cx + (x - ub.cx) * s, tb.cy + (y - ub.cy) * s]));
   }
 
-  function judge(data, userStrokes) {
+  // ---------- 和字型比對（新細明體、標楷體） ----------
+  // 把字型的字畫成小圖，看小朋友的字跡是不是都落在字上、字的每個部分是不是都有寫到
+  const KAI_FONT = '"BiauKai","標楷體","DFKai-SB","TW-Kai","Kaiti TC","STKaiti"';
+  const G = 128;                                    // 比對用的小圖大小
+  // 判定寬鬆度（設定頁可調）：tol＝容許偏差（字的大小的比例）、pass＝字跡在字上和字被寫到的比例都要達到、relax＝筆劃比對放寬幾倍
+  const FONT_LEVELS = { loose: { tol: 0.12, pass: 0.88, relax: 1.6 }, normal: { tol: 0.11, pass: 0.9, relax: 1.5 }, strict: { tol: 0.095, pass: 0.92, relax: 1.4 } };
+  const fontLevel = () => FONT_LEVELS[ZZ.Store.settings().judge] || FONT_LEVELS.normal;
+  const fontOK = {}, glyphCache = {};
+  let gcv = null;
+  const gctx = () => { if (!gcv) { gcv = document.createElement('canvas'); gcv.width = gcv.height = G; } return gcv.getContext('2d', { willReadFrequently: true }); };
+
+  // 裝置上有沒有這個字型（沒有的話瀏覽器會換別的字型，不能拿來比對）
+  function hasFont(list) {
+    if (list in fontOK) return fontOK[list];
+    const c = gctx(), sig = f => { c.font = `64px ${f}`; const m = c.measureText('永國'); return [m.width, m.actualBoundingBoxAscent, m.actualBoundingBoxLeft].join(); };
+    const base = ['serif', 'sans-serif', 'monospace'].map(sig);
+    return (fontOK[list] = ['serif', 'sans-serif', 'monospace'].some((g, i) => sig(`${list},${g}`) !== base[i]));
+  }
+
+  // 距離轉換：每一格到最近的「有墨」格子的距離（格子數）
+  function distMap(ink) {
+    const INF = 1e9, d = new Float32Array(G * G);
+    for (let i = 0; i < G * G; i++) d[i] = ink[i] ? 0 : INF;
+    const a = 1, b = Math.SQRT2;
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+      const i = y * G + x; let v = d[i];
+      if (x > 0) v = Math.min(v, d[i - 1] + a);
+      if (y > 0) { v = Math.min(v, d[i - G] + a); if (x > 0) v = Math.min(v, d[i - G - 1] + b); if (x < G - 1) v = Math.min(v, d[i - G + 1] + b); }
+      d[i] = v;
+    }
+    for (let y = G - 1; y >= 0; y--) for (let x = G - 1; x >= 0; x--) {
+      const i = y * G + x; let v = d[i];
+      if (x < G - 1) v = Math.min(v, d[i + 1] + a);
+      if (y < G - 1) { v = Math.min(v, d[i + G] + a); if (x < G - 1) v = Math.min(v, d[i + G + 1] + b); if (x > 0) v = Math.min(v, d[i + G - 1] + b); }
+      d[i] = v;
+    }
+    return d;
+  }
+
+  function glyph(ch, font) {
+    const key = font + '|' + ch;
+    if (glyphCache[key]) return glyphCache[key];
+    const c = gctx();
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, G, G);
+    drawRef(c, ch, 8, 8, G - 16, '#000', font);
+    const px = c.getImageData(0, 0, G, G).data, ink = new Uint8Array(G * G), pts = [];
+    let x0 = G, y0 = G, x1 = -1, y1 = -1;
+    for (let i = 0; i < G * G; i++) if (px[i * 4 + 3] > 110) {
+      ink[i] = 1; const x = i % G, y = (i / G) | 0; pts.push(i);
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    return (glyphCache[key] = pts.length ? { dist: distMap(ink), pts, box: { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(x1 - x0, y1 - y0, 1) } } : null);
+  }
+
+  // user：字形座標（1024，y 軸朝上）的筆劃
+  function fontMatch(ch, user, font) {
+    const g = glyph(ch, font); if (!g) return false;
+    // 字跡依外框縮放、移到字的位置（和 normalize 一樣）
+    const flat = user.map(st => st.map(([x, y]) => [x, 900 - y]));
+    const ub = bbox(flat), us = Math.max(ub.w, ub.h, 1);
+    const k = g.box.s / Math.max(us, 30);
+    const toG = ([x, y]) => [g.box.cx + (x - ub.cx) * k, g.box.cy + (y - ub.cy) * k];
+    const { tol: t, pass } = fontLevel(), tol = t * g.box.s;
+    // 字跡上的點（每 1 格取一點）
+    const pts = [];
+    flat.forEach(st => {
+      const s = st.map(toG);
+      if (s.length === 1) { pts.push(s[0]); return; }
+      for (let i = 1; i < s.length; i++) {
+        const n = Math.max(1, Math.ceil(Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])));
+        for (let t = 0; t < n; t++) pts.push([s[i - 1][0] + (s[i][0] - s[i - 1][0]) * t / n, s[i - 1][1] + (s[i][1] - s[i - 1][1]) * t / n]);
+      }
+      pts.push(s[s.length - 1]);
+    });
+    const at = (d, [x, y]) => { const xi = Math.round(x), yi = Math.round(y); return xi < 0 || yi < 0 || xi >= G || yi >= G ? 1e9 : d[yi * G + xi]; };
+    // 1. 字跡要落在字上
+    const onGlyph = pts.filter(p => at(g.dist, p) <= tol).length / pts.length;
+    if (onGlyph < pass) return false;
+    // 2. 字的每個部分都要寫到
+    const ink = new Uint8Array(G * G);
+    pts.forEach(([x, y]) => { const xi = Math.round(x), yi = Math.round(y); if (xi >= 0 && yi >= 0 && xi < G && yi < G) ink[yi * G + xi] = 1; });
+    const ud = distMap(ink);
+    const covered = g.pts.filter(i => ud[i] <= tol).length / g.pts.length;
+    return covered >= pass;
+  }
+
+  // 寫得像新細明體或標楷體其中一種就算對：
+  // 先用筆劃比對（筆劃資料是楷體字形）；沒過的話，筆劃放寬一些再比一次，
+  // 而且整個字要和新細明體或標楷體的字形對得上（明體和楷體有些筆劃的寫法、位置不太一樣）
+  function fontJudge(ch, user) {
+    return !!ch && [REF_FONT, KAI_FONT].some(f => hasFont(f) && fontMatch(ch, user, f));
+  }
+
+  // ch：要寫的字（有給才和字型比對）
+  function judge(data, userStrokes, ch) {
+    const res = strokeJudge(data, userStrokes, 1);
+    if (res.ok || !ch) return res;
+    const loose = strokeJudge(data, userStrokes, fontLevel().relax);
+    if (loose.ok && fontJudge(ch, userStrokes.filter(s => s.length >= 1))) return { ...res, ok: true, byFont: true };
+    return res;
+  }
+
+  function strokeJudge(data, userStrokes, relax) {
     const T = data.medians.length;
     const user = userStrokes.filter(s => s.length >= 1).map(s => (s.length === 1 ? [s[0], [s[0][0] + 1, s[0][1]]] : s));
     if (!user.length) return { ok: false, matched: 0, total: T, extra: 0, missing: [...Array(T).keys()] };
@@ -125,7 +227,7 @@ ZZ.Strokes = (() => {
       });
     });
     pairs.sort((a, b) => a.d - b.d);
-    const limit = JUDGE_THRESHOLD || LEVELS[ZZ.Store.settings().judge] || LEVELS.normal;
+    const limit = (JUDGE_THRESHOLD || LEVELS[ZZ.Store.settings().judge] || LEVELS.normal) * relax;
     const uUsed = new Set(), tUsed = new Set();
     for (const p of pairs) {
       if (p.d > limit) break;
@@ -141,9 +243,9 @@ ZZ.Strokes = (() => {
   // 手寫參照字（描紅、提示、顯示答案）用新細明體；沒有新細明體的裝置改用其他明體
   const REF_FONT = '"PMingLiU","新細明體","MingLiU","細明體","Apple LiSung","LiSong Pro","Songti TC","Noto Serif TC",serif';
   // 在 (x, y) 開始、邊長 size 的格子裡，把字畫在正中間
-  function drawRef(c, ch, x, y, size, color) {
+  function drawRef(c, ch, x, y, size, color, font = REF_FONT) {
     c.save();
-    c.font = `${Math.round(size * 0.84)}px ${REF_FONT}`;
+    c.font = `${Math.round(size * 0.84)}px ${font}`;
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const m = c.measureText(ch);
     const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
@@ -178,5 +280,5 @@ ZZ.Strokes = (() => {
     c.restore();
   }
 
-  return { load, match, judge, drawRef, drawRefMissing, REF_FONT, setThreshold: t => { JUDGE_THRESHOLD = t; } };
+  return { load, match, judge, drawRef, drawRefMissing, REF_FONT, KAI_FONT, setThreshold: t => { JUDGE_THRESHOLD = t; } };
 })();

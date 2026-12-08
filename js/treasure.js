@@ -263,7 +263,7 @@ ZZ.Treasure = (() => {
   function submitWrite() {
     const c = R.cur; if (!c || !pad || pad.locked) return;
     if (!pad.inks.length) { $('#ch-msg').textContent = '先寫字喔！'; return; }
-    const res = ZZ.Strokes.judge(pad.data, pad.userStrokes());
+    const res = ZZ.Strokes.judge(pad.data, pad.userStrokes(), pad.ch);
     if (res.ok) {
       c.writeOK = true; pad.success();
       ZZ.Audio.sfx.unlock();

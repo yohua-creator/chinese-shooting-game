@@ -447,7 +447,7 @@ ZZ.Game = (() => {
       }
       const s = PAD.size / 1024;
       const user = w.inks.map(st => st.map(p => [(p.x - PAD.x) / s, 900 - (p.y - PAD.y) / s]));
-      const res = ZZ.Strokes.judge(w.data, user);
+      const res = ZZ.Strokes.judge(w.data, user, w.ch.c);
       if (this.practiceMode) this.practiceSubmit(res);
       else if (res.ok) this.writeSuccess();
       else this.writeWrong(res);
